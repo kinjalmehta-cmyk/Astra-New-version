@@ -1,0 +1,38 @@
+@use 'sass:math';
+
+// One design pixel of the 1920-wide Figma frame. Every size below is u(n), so the whole
+// composition scales together and the JS engines can read the same unit.
+@function u($n) {
+  @return calc(#{math.div($n, 1)} * var(--u));
+}
+// Same, but text never drops under a readable size.
+@function text($n, $min) {
+  @return max(#{$min}, calc(#{$n} * var(--u)));
+}
+
+@property --phase { syntax: '<color>'; inherits: true; initial-value: #1f5eff; }
+@property --phase-2 { syntax: '<color>'; inherits: true; initial-value: #02abff; }
+@property --phase-ink { syntax: '<color>'; inherits: true; initial-value: #1f5eff; }
+
+:root {
+  // Licensed families from the design come first: add their files in fonts.scss and they take over.
+  --sans: 'Regesto Grotesk', 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Season Mix', 'Newsreader Variable', Georgia, serif;
+  --label: 'Switzer', 'Switzer Variable', 'Inter Variable', Arial, sans-serif;
+  --ui: 'Inter Variable', Inter, Arial, sans-serif;
+  --button: 'F37 Bolton', 'Inter Variable', Arial, sans-serif;
+  --mono: 'Cutive Mono', 'Courier New', monospace;
+
+  --ink: #1a1a1a;
+  --blue: #337af9;
+  --ui-blue: #3076f8;
+  --band: #1d4dc4;
+  --rule: #e3e3e3;
+  --panel-rule: #eff1f6;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-phase='discover'] { --phase: #1f5eff; --phase-2: #02abff; --phase-ink: #1f5eff; }
+[data-phase='exploit'] { --phase: #f59d22; --phase-2: #f4721b; --phase-ink: #a85400; }
+[data-phase='validate'] { --phase: #21be6d; --phase-2: #0ad541; --phase-ink: #0c7a40; }
+[data-phase='fix'] { --phase: #1f5eff; --phase-2: #7ea8ff; --phase-ink: #1f5eff; }
