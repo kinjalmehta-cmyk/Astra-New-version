@@ -16,7 +16,7 @@ npm run preview  # serve the build
 | `src/data/phases.ts` | All text, numbers, colours and guide steps for Discover, Exploit, Validate and Fix |
 | `src/components/Hero.tsx` | Load sequence, phase state and the one-time automatic play-through |
 | `src/components/` | Nav, headline, tabs, dashboard panels, live card, guided popup, side scanners |
-| `src/lib/network.ts` | The travelling squares that connect tabs, dashboard and charts |
+| `src/lib/network.ts` | The travelling squares between the tabs and the dashboard |
 | `src/lib/dots.ts` | Data behind the main square chart in each phase |
 | `src/styles/_tokens.scss` | Colours, fonts and the `--u` unit |
 

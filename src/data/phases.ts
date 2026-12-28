@@ -2,7 +2,7 @@ import type { IconName } from './icons';
 
 export type PhaseId = 'discover' | 'exploit' | 'validate' | 'fix';
 
-/** Dashboard regions that data packets travel to and the guided tour points at. */
+/** Dashboard regions the guided tour points at. */
 export type Slot = 'm1' | 'm2' | 'm3' | 'a' | 'b' | 'c' | 'd' | 'live';
 
 export interface Metric { icon: IconName; label: string; value: number | string }
@@ -14,8 +14,6 @@ export interface Phase {
   icon: IconName;
   /** Packet colours, brightest first. Kept in sync with the CSS tokens in tokens.scss. */
   packets: [string, string, string];
-  /** Order in which packets visit the dashboard; tells the story of the phase. */
-  route: Slot[];
   sidebar: string;
   title: string;
   metrics: [Metric, Metric, Metric];
@@ -40,7 +38,6 @@ export const PHASES: Phase[] = [
     label: 'Discover',
     icon: 'discover',
     packets: ['#1f5eff', '#02abff', '#7fd4ff'],
-    route: ['m1', 'a', 'b', 'live', 'd', 'c'],
     sidebar: 'Home',
     title: 'Home',
     metrics: [
@@ -91,7 +88,6 @@ export const PHASES: Phase[] = [
     label: 'Exploit',
     icon: 'exploit',
     packets: ['#f59d22', '#f4721b', '#fbc873'],
-    route: ['m1', 'a', 'b', 'live', 'c', 'd'],
     sidebar: 'Pentest (PTaaS)',
     title: 'Pentest',
     metrics: [
@@ -146,7 +142,6 @@ export const PHASES: Phase[] = [
     label: 'Validate',
     icon: 'validate',
     packets: ['#21be6d', '#0ad541', '#e5484d'],
-    route: ['m1', 'a', 'live', 'b', 'c', 'd'],
     sidebar: 'Vulnerabilities',
     title: 'Vulnerabilities',
     metrics: [
@@ -202,7 +197,6 @@ export const PHASES: Phase[] = [
     label: 'Fix',
     icon: 'fix',
     packets: ['#1f5eff', '#7ea8ff', '#ffffff'],
-    route: ['m1', 'a', 'b', 'd', 'live', 'c'],
     sidebar: 'Vulnerabilities',
     title: 'Remediation',
     metrics: [

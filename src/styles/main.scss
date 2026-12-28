@@ -159,7 +159,7 @@ hr { border: 0; margin: 0; }
 }
 @keyframes timer { from { transform: scaleX(0); } }
 
-.packets { position: absolute; z-index: 2; top: u(-14); left: u(-14); width: calc(100% + 28 * var(--u)); height: calc(100% + 14 * var(--u)); pointer-events: none; }
+.packets { position: absolute; z-index: 2; left: 0; pointer-events: none; }
 
 .card {
   position: relative; z-index: 1; height: u(720); margin-top: u(31); padding: u(38) u(50) 0; overflow: hidden; background: #fff;

@@ -42,9 +42,9 @@ export function Dashboard({ phase, live, onScan }: Props) {
   const discover = phase.id === 'discover';
 
   return (
-    <div className="frame" data-net="frame">
+    <div className="frame">
       <div className="dash">
-        <aside className="side" data-net="sidebar" data-reveal="panel" aria-hidden="true">
+        <aside className="side" data-reveal="panel" aria-hidden="true">
           <div className="side__top">
             <span className="logo logo--blue" />
             <Icon name="search" size={24} className="side__search" />
@@ -63,7 +63,7 @@ export function Dashboard({ phase, live, onScan }: Props) {
           </ul>
         </aside>
 
-        <div className="main" data-net="main" data-reveal="panel">
+        <div className="main" data-reveal="panel">
           <header className="main__head" data-reveal="item">
             <Swap k={phase.title}>
               <h2>{phase.title}</h2>
