@@ -3,6 +3,19 @@ import { useEffect, useRef } from 'react';
 import { useLatest, useReducedMotion } from '../lib/hooks';
 
 interface CodeLine { x: number; y: number; w: number; size: number; text: string; clip: number }
+/** Code that scrolls up through a row of circles once the scan is finished. */
+interface Flow {
+  rings: number[];
+  /** First baseline and line spacing; `slots` lines make one seamless loop. */
+  y: number;
+  pitch: number;
+  slots: number;
+  size: number;
+  /** Width of one character. */
+  char: number;
+  /** Lines that follow the ones revealed by the scan: slot, left edge, text. */
+  more: [number, number, string][];
+}
 interface ScannerArt {
   color: string;
   /** Left edge of the drawing in page coordinates (1920 wide artboard). */
@@ -15,6 +28,9 @@ interface ScannerArt {
   head: { x: number; y: number };
   rings: { x: number; y: number; d: string }[];
   code: CodeLine[];
+  /** For each `clip` value: the circles the line shows through, and the flow it belongs to. */
+  clips: { rings: number[]; flow: number }[];
+  flows: Flow[];
 }
 
 const LONG =
@@ -89,6 +105,61 @@ const ART: Record<'left' | 'right', ScannerArt> = {
       { x: 219, y: 526.4, w: 26, size: 10, text: 'NG</d', clip: 2 },
       { x: 219, y: 536.4, w: 26, size: 10, text: 'NG</d', clip: 2 },
     ],
+    clips: [{ rings: [0, 1], flow: 0 }, { rings: [2], flow: 1 }, { rings: [3], flow: 2 }],
+    flows: [
+      {
+        rings: [0, 1],
+        y: 512,
+        pitch: 11.8,
+        slots: 12,
+        size: 11.5,
+        char: 7.1,
+        more: [
+          [4, 13, 'for (String arg : args) {'],
+          [5, 27, 'out.append(tab + arg);'],
+          [6, 27, 'out.append(newLine);'],
+          [7, 13, '}'],
+          [8, 0, 'String body = out.toString();'],
+          [9, 13, 'if (body.isEmpty()) return;'],
+          [10, 0, 'System.out.println(body);'],
+          [11, 0, '}'],
+        ],
+      },
+      {
+        rings: [2],
+        y: 566.6,
+        pitch: 10,
+        slots: 11,
+        size: 10,
+        char: 5.7,
+        more: [
+          [3, 7, '<div class="log-line">MAPPING ENDPOINTS'],
+          [4, 8, '<span class="ok">186 FOUND</span>'],
+          [5, 9, '</div>'],
+          [6, 7, '<div class="log-line">CHECKING SESSIONS'],
+          [7, 8, '<span class="ok">DONE</span></div>'],
+          [8, 7, '<div class="log-line">TESTING INPUTS...'],
+          [9, 9, '</div>'],
+          [10, 7, '<section'],
+        ],
+      },
+      {
+        rings: [3],
+        y: 526.4,
+        pitch: 10,
+        slots: 8,
+        size: 10,
+        char: 5.4,
+        more: [
+          [2, 219, '</div'],
+          [3, 219, 'OK</s'],
+          [4, 219, 'TS</d'],
+          [5, 219, '</div'],
+          [6, 219, 'NS</d'],
+          [7, 219, 'TS...'],
+        ],
+      },
+    ],
   },
   right: {
     color: '#0ad541',
@@ -132,8 +203,47 @@ const ART: Record<'left' | 'right', ScannerArt> = {
       { x: 1718, y: 783, w: 164, size: 10, text: 'SECURITY ENVIRONMENT...</div>', clip: 2 },
       { x: 1729, y: 794.6, w: 35, size: 10, text: '</div>', clip: 3 },
     ],
+    clips: [{ rings: [0, 1], flow: 0 }, { rings: [1], flow: 0 }, { rings: [2], flow: 1 }, { rings: [3], flow: 1 }],
+    flows: [
+      {
+        rings: [0, 1],
+        y: 723.4,
+        pitch: 11.8,
+        slots: 10,
+        size: 10,
+        char: 5.6,
+        more: [
+          [3, 1729, '<div class="log-line">REPLAYING'],
+          [4, 1719, 'FINDINGS...</div>'],
+          [5, 1746, '<span class="ok">CONFIRMED'],
+          [6, 1719, '</span>'],
+          [7, 1729, '<div class="log-line">CLOSING'],
+          [8, 1719, 'SESSION...</div>'],
+          [9, 1764, '<section id="report">'],
+        ],
+      },
+      {
+        rings: [2, 3],
+        y: 758.8,
+        pitch: 11.95,
+        slots: 10,
+        size: 10,
+        char: 5.6,
+        more: [
+          [4, 1746, '<div class="log-line">LOADING'],
+          [5, 1718, 'TEST CASES...</div>'],
+          [6, 1746, '<span class="ok">READY</span>'],
+          [7, 1729, '</div>'],
+          [8, 1746, '<div class="log-line">CHECKS'],
+          [9, 1718, 'PASSED</div>'],
+        ],
+      },
+    ],
   },
 };
+
+/** Design pixels per second. */
+const SCROLL_SPEED = 10;
 
 interface Props {
   side: 'left' | 'right';
@@ -175,18 +285,23 @@ export function SideScanner({ side, shown, scan, onDone }: Props) {
         .fromTo(q('.scan-code'), { attr: { width: 0 } }, { attr: { width: 270 }, duration: 0.55, ease: 'none', stagger: 0.12 }, 0.5)
         .fromTo(q('.scan-lens'), { fillOpacity: 0 }, { fillOpacity: 0.22, duration: 0.18, stagger: 0.1, yoyo: true, repeat: 1 }, 1.2);
 
-      // Idle: the circles keep checking, and the beam makes a light pass now and then.
-      const idle = gsap.timeline({ repeat: -1, repeatDelay: 1.6, delay: 3 });
-      idle
-        .to(q('.scan-lens'), { fillOpacity: 0.16, duration: 0.7, stagger: { each: 0.55, yoyo: true, repeat: 1 }, ease: 'sine.inOut' })
-        .addLabel('pass')
-        .fromTo(q('.scan-beam'), { x: side === 'left' ? 0 : span }, { x: side === 'left' ? span : 0, duration: 2.2, ease: 'sine.inOut' }, 'pass-=0.4')
-        .fromTo(q('.scan-beam'), { autoAlpha: 0 }, { autoAlpha: 0.5, duration: 0.4 }, 'pass-=0.4')
-        .to(q('.scan-beam'), { autoAlpha: 0, duration: 0.4 }, 'pass+=1.4');
+      // The scan runs once. After it, the code keeps scrolling up behind the circles.
+      const end = tl.duration();
+      const scroll = gsap.timeline({ paused: true });
+      art.flows.forEach((f, i) => {
+        const loop = f.slots * f.pitch;
+        scroll.to(q(`.scan-flow-${i}`), { y: -loop, duration: loop / SCROLL_SPEED, ease: 'none', repeat: -1 }, 0);
+      });
+      gsap.fromTo(q('.scan-more'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, delay: end });
+      gsap.fromTo(
+        scroll,
+        { timeScale: 0.05 },
+        { timeScale: 1, duration: 1.2, ease: 'power1.in', delay: end, immediateRender: false, onStart: () => void scroll.play() },
+      );
       gsap.to(q('.scan-eye'), { fillOpacity: 0.35, duration: 0.6, repeat: -1, yoyo: true, ease: 'sine.inOut', stagger: 0.3 });
     }, svg);
     return () => ctx.revert();
-  }, [scan, side, reduced, box.w, done]);
+  }, [scan, side, reduced, box.w, art, done]);
 
   const settled = reduced;
 
@@ -238,21 +353,39 @@ export function SideScanner({ side, shown, scan, onDone }: Props) {
         {art.rings.map((r, i) => (
           <path key={i} className="scan-lens" d={r.d} transform={`translate(${r.x} ${r.y})`} fill={art.color} fillOpacity={0} />
         ))}
-        {art.code.map((c, i) => {
-          const ring = side === 'left' ? [0, 2, 3][c.clip] : c.clip;
-          const text = (
-            <text x={c.x} y={c.y} fontSize={c.size} textLength={c.w} lengthAdjust="spacing" clipPath={`url(#${id(`line${i}`)})`}>
-              {c.text}
-            </text>
-          );
-          // On the left the first two circles share one line of code.
-          return (
-            <g key={i}>
-              <g clipPath={`url(#${id(`ring${ring}`)})`}>{text}</g>
-              {side === 'left' && c.clip === 0 && <g clipPath={`url(#${id('ring1')})`}>{text}</g>}
-              {side === 'right' && c.clip === 0 && <g clipPath={`url(#${id('ring1')})`}>{text}</g>}
-            </g>
-          );
+        {art.flows.map((flow, f) => {
+          const loop = flow.slots * flow.pitch;
+          return flow.rings.map((ring) => {
+            const scanned = art.code.map((c, i) => ({ c, i })).filter(({ c }) => art.clips[c.clip].flow === f && art.clips[c.clip].rings.includes(ring));
+            return (
+              // The circle stays put as a window; the code moves behind it.
+              <g key={`${f}-${ring}`} clipPath={`url(#${id(`ring${ring}`)})`}>
+                <g className={`scan-flow-${f}`}>
+                  {scanned.map(({ c, i }) => (
+                    <text key={i} x={c.x} y={c.y} fontSize={c.size} textLength={c.w} lengthAdjust="spacing" clipPath={`url(#${id(`line${i}`)})`}>
+                      {c.text}
+                    </text>
+                  ))}
+                  {!settled && (
+                    <g className="scan-more">
+                      {[0, loop].map((dy) =>
+                        flow.more.map(([slot, x, text]) => (
+                          <text key={`${dy}-${slot}`} x={x} y={flow.y + slot * flow.pitch + dy} fontSize={flow.size} textLength={text.length * flow.char} lengthAdjust="spacing">
+                            {text}
+                          </text>
+                        )),
+                      )}
+                      {scanned.map(({ c, i }) => (
+                        <text key={i} x={c.x} y={c.y + loop} fontSize={c.size} textLength={c.w} lengthAdjust="spacing">
+                          {c.text}
+                        </text>
+                      ))}
+                    </g>
+                  )}
+                </g>
+              </g>
+            );
+          });
         })}
         {art.rings.map((r, i) => (
           <path key={i} className="scan-ring" pathLength={1} d={r.d} transform={`translate(${r.x} ${r.y})`} />

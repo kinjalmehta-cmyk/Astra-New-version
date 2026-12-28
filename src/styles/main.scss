@@ -129,7 +129,7 @@ hr { border: 0; margin: 0; }
   .blobs { fill: #f2f2f2; > * { animation: blob 9s ease-in-out calc(var(--i) * -1.7s) infinite; } }
   text { font-family: var(--mono); fill: #1a1a1a; white-space: pre; }
   .scan-outline, .scan-ring { fill: none; stroke: var(--scan); stroke-width: 1.15; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .scan-head, .scan-beam { visibility: hidden; }
+  .scan-head, .scan-beam, .scan-more { visibility: hidden; }
   .scan-eye { fill: #fff; }
   &.is-settled { .scan-outline, .scan-ring { stroke-dashoffset: 0; } .scan-head { visibility: visible; } .blobs > * { animation: none; } }
 }
