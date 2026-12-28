@@ -120,7 +120,7 @@ hr { border: 0; margin: 0; }
 .side-field { position: absolute; z-index: 1; top: calc(max(64px, u(86)) - u(20)); pointer-events: none; &--left { left: 0; } &--right { right: 0; } }
 .side-art {
   --shift: min(0px, calc((100vw - 1240 * var(--u)) / 2 - 250 * var(--u)));
-  position: absolute; z-index: 0; top: u(-48); width: u(345); height: u(800); overflow: visible; opacity: 0; transition: opacity 1s; pointer-events: none;
+  position: absolute; z-index: 2; top: u(-48); width: u(345); height: u(800); overflow: visible; opacity: 0; transition: opacity 1s; pointer-events: none;
   &.is-on { opacity: 1; }
   &--left { left: var(--shift); }
   &--right { right: var(--shift); }
