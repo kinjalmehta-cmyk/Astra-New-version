@@ -13,7 +13,10 @@ interface Flow {
   size: number;
   /** Width of one character. */
   char: number;
-  /** Lines that follow the ones revealed by the scan: slot, left edge, text. */
+  /**
+   * Lines that follow the ones revealed by the scan: slot, left edge, text. Leave the last slots
+   * empty where the first line starts below the top of the circle, so the loop has no visible seam.
+   */
   more: [number, number, string][];
 }
 interface ScannerArt {
@@ -140,7 +143,6 @@ const ART: Record<'left' | 'right', ScannerArt> = {
           [7, 8, '<span class="ok">DONE</span></div>'],
           [8, 7, '<div class="log-line">TESTING INPUTS...'],
           [9, 9, '</div>'],
-          [10, 7, '<section'],
         ],
       },
       {
@@ -155,8 +157,6 @@ const ART: Record<'left' | 'right', ScannerArt> = {
           [3, 219, 'OK</s'],
           [4, 219, 'TS</d'],
           [5, 219, '</div'],
-          [6, 219, 'NS</d'],
-          [7, 219, 'TS...'],
         ],
       },
     ],
