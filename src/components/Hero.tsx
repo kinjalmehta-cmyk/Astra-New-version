@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import g2 from '../assets/g2.svg';
 import { PHASES } from '../data/phases';
 import { useReducedMotion } from '../lib/hooks';
+import { ButtonText } from './ButtonText';
 import { Dashboard } from './Dashboard';
 import { GuidedTour } from './GuidedTour';
 import { Headline } from './Headline';
@@ -167,8 +168,8 @@ export function Hero() {
           <Headline />
           <div className="cta">
             <a href="#demo" className="btn btn--cta">
-              Book a personalized demo
-              <span>
+              <ButtonText label="demo" />
+              <span className="btn__arrow">
                 <Icon name="chevron" size={16} />
               </span>
             </a>

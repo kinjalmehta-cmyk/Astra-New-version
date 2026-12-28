@@ -42,7 +42,7 @@ hr { border: 0; margin: 0; }
 // ---------------------------------------------------------------- navigation
 .nav {
   position: relative; z-index: 10; height: max(64px, u(86));
-  &__inner { display: flex; align-items: center; justify-content: space-between; width: min(100% - 40px, u(1440)); height: 100%; margin: 0 auto; }
+  &__inner { display: flex; align-items: center; justify-content: space-between; width: min(100% - 40px, u(1440)); height: 100%; margin: 0 auto; padding-bottom: u(3); }
   &__logo { flex: 1; .logo { width: max(62px, u(69.33)); height: max(23.25px, u(26)); } }
   &__links { display: flex; align-items: center; gap: max(24px, u(32)); }
   a:not(.btn) { font-size: text(16, 14px); letter-spacing: -0.012em; }
@@ -79,13 +79,13 @@ hr { border: 0; margin: 0; }
 }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; background: var(--blue); color: #fff; font-weight: 500;
-  font-size: text(18, 15px); letter-spacing: -0.015em; border: 1px solid rgb(255 255 255 / 0.1); transition: background 0.25s;
+  display: inline-flex; align-items: center; justify-content: center; background: var(--blue); color: #fff;
+  font-size: text(18, 15px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); transition: background 0.25s;
   &:hover { background: #1f66e8; }
   &--nav { height: max(36px, u(41)); padding: 0 max(14px, u(20)); border-radius: 8px; }
   &--cta {
-    height: max(48px, u(56)); padding: max(3px, u(4)); padding-left: max(20px, u(24)); gap: 10px; border-radius: 4px;
-    span { display: grid; place-items: center; height: 100%; aspect-ratio: 1; background: #fff; border-radius: 2px; color: var(--blue); }
+    height: max(48px, u(56)); padding: max(3px, u(4)); padding-left: max(20px, u(24)); gap: max(8px, u(10)); border-radius: 4px;
+    .btn__arrow { display: grid; place-items: center; height: 100%; aspect-ratio: 1; background: #fff; border-radius: 2px; color: var(--blue); }
     .icon { rotate: -90deg; transition: transform 0.35s var(--ease); }
     &:hover .icon { transform: translateY(3px); }
   }

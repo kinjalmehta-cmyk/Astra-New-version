@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ButtonText } from './ButtonText';
 import { Icon } from './Icon';
 
 const LINKS: { label: string; menu?: boolean }[] = [
@@ -33,7 +34,7 @@ export function Nav() {
             Sign In
           </a>
           <a href="#sales" className="btn btn--nav" data-intro="end">
-            Speak to sales
+            <ButtonText label="sales" />
           </a>
           <button
             type="button"

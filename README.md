@@ -24,7 +24,7 @@ npm run preview  # serve the build
 
 ## Before launch
 
-- **Fonts.** The design uses Regesto Grotesk, Season Mix, Switzer and F37 Bolton. The files are not in this repository, so close free fonts stand in. `src/styles/_fonts.scss` shows how to add the originals. The headline is drawn from the original outlines in `src/data/headline.ts`; changing its wording means exporting new outlines.
+- **Fonts.** The design uses Regesto Grotesk, Season Mix, Switzer and F37 Bolton. The files are not in this repository, so close free fonts stand in. `src/styles/_fonts.scss` shows how to add the originals. The headline and the two blue buttons are drawn from the original outlines in `src/data/headline.ts` and `src/data/labels.ts`; changing their wording means exporting new outlines.
 - **Placeholder content.** Only Discover was designed. The Exploit, Validate and Fix screens, and all their figures, are placeholders.
 - **Links.** Navigation and buttons point to `#` anchors. Product and Pentest have no dropdowns yet.
 
