@@ -7,14 +7,15 @@ import { flip } from '../lib/stageTimelines';
 import { Flip } from './Flip';
 import { Glyph } from './Glyph';
 import { Num } from './Num';
+import { Type } from './Type';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const POINTS = [
-  'Built by practitioners with 10+ years and 100+ CVEs under their belt.',
+  'Built by practitioners with 10+ years and\n100+ CVEs under their belt.',
   'Insights from 8,000+ real, human pentests.',
   'Human in the loop, always. Expert pentesters got your back.',
-  '20M+ vulnerabilities discovered across Astra’s lifetime.',
+  '20M+ vulnerabilities discovered across Astra’s\nlifetime.',
 ];
 
 const FINDINGS = [
@@ -76,22 +77,22 @@ export function Trust() {
       <div className="trust__inner">
         <div className="trust__copy">
           <h2 id="trust-title" className="trust__title">
-            Security teams don’t trust easily. 1,200+ of them chose us for a reason.
+            <Type cut="regular">Security teams don’t trust easily. 1,200+ of them chose us for a reason.</Type>
           </h2>
           <ul className="trust__badges">
             <li>
               <span className="trust__badge">
                 <span className="mark" />
               </span>
-              10+ Years
+              <Type cut="medium-tight">10+ Years</Type>
             </li>
             <li>
               <img src={g2} alt="" />
-              G2 Leader
+              <Type cut="medium-tight">G2 Leader</Type>
             </li>
             <li>
               <Glyph name="owasp" size={32} />
-              OWASP APTS
+              <Type cut="medium-tight">OWASP APTS</Type>
             </li>
           </ul>
           <span className="trust__rule" />
@@ -99,7 +100,9 @@ export function Trust() {
             {POINTS.map((p) => (
               <li key={p}>
                 <Glyph name="seal" size={20} />
-                <span>{p}</span>
+                <span>
+                  <Type cut="regular">{p}</Type>
+                </span>
               </li>
             ))}
           </ul>
@@ -108,28 +111,8 @@ export function Trust() {
         <div className="trust__art" aria-hidden="true">
           <div className="trust__canvas">
             <span className="trust__dots" />
-            <div className="ghost-panel ghost-panel--left">
-              <span>Human pentests</span>
-              <strong>8,000+</strong>
-              <div className="ghost-panel__bars">
-                {[34, 46, 42, 58, 66, 74, 92].map((h, i) => (
-                  <i key={i} style={{ height: `${h}%` }} />
-                ))}
-              </div>
-              <span>CVEs published</span>
-              <strong>100+</strong>
-            </div>
-            <div className="ghost-panel ghost-panel--right">
-              <span>Vulnerabilities found</span>
-              <strong>20M+</strong>
-              <div className="ghost-panel__grid">
-                {Array.from({ length: 35 }, (_, i) => (
-                  <i key={i} style={{ opacity: 0.25 + ((i * 7) % 10) / 14 }} />
-                ))}
-              </div>
-              <span>Security teams</span>
-              <strong>1,200+</strong>
-            </div>
+            <div className="ghost-panel ghost-panel--left" />
+            <div className="ghost-panel ghost-panel--right" />
 
             <div className="review">
               <header data-i>

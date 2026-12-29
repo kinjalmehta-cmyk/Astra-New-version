@@ -19,10 +19,12 @@ npm run preview  # serve the build
 | `src/lib/network.ts` | The travelling squares between the tabs and the dashboard |
 | `src/lib/dots.ts` | Data behind the main square chart in each phase |
 | `src/components/Trust.tsx` | Blue trust section below the hero |
-| `src/data/stages.ts` | Text and figures for Go broad, Go deep, Go again and Know it's real |
-| `src/components/Process.tsx` | Scroll control for the four layers: which stage plays, and in what order |
-| `src/components/Tier.tsx`, `StageContent.tsx` | One isometric layer, and what each of the four holds |
-| `src/lib/stageTimelines.ts` | Timing of every stage and of the data moving between layers |
+| `src/assets/piles/*.svg` | The four piles, converted from the Figma layers. `data-p` names the parts that animate |
+| `src/data/stages.ts` | Order of the piles, their screen-reader text, and the texts beside them |
+| `src/components/Process.tsx` | Scroll control for the four piles: which stage plays, and in what order |
+| `src/components/Pile.tsx`, `Transfer.tsx` | One pile with its scanner, and the code running down between two piles |
+| `src/lib/stageTimelines.ts` | Timing of every stage, the scanner and the data transfer |
+| `src/components/Type.tsx`, `src/data/type.ts` | Text below the hero, drawn from Switzer outlines |
 | `src/styles/main.scss` | Base and hero styles |
 | `src/styles/sections.scss` | Styles for the two sections below the hero |
 | `src/styles/_tokens.scss` | Colours, fonts and the `--u` unit |
@@ -31,14 +33,15 @@ npm run preview  # serve the build
 
 ## Before launch
 
-- **Fonts.** The design uses Regesto Grotesk, Season Mix, Switzer and F37 Bolton. The files are not in this repository, so close free fonts stand in. `src/styles/_fonts.scss` shows how to add the originals. The headline and the two blue buttons are drawn from the original outlines in `src/data/headline.ts` and `src/data/labels.ts`; changing their wording means exporting new outlines.
-- **Placeholder content.** Only Discover was designed. The Exploit, Validate and Fix screens, and all their figures, are placeholders. So are the product figures and findings inside the trust card and the four layers, and the longer sentence beside each layer (`aside` in `src/data/stages.ts`).
+- **Fonts.** The design uses Regesto Grotesk, Season Mix, Switzer and F37 Bolton. The files are not in this repository, so close free fonts stand in. `src/styles/_fonts.scss` shows how to add the originals. The headline and the two blue buttons are drawn from the original outlines in `src/data/headline.ts` and `src/data/labels.ts`; changing their wording means exporting new outlines. Text below the hero works the same way: wording inside the piles is part of the SVG files, and a sentence with a word missing from `src/data/type.ts` falls back to the stand-in font.
+- **Placeholder content.** Only Discover was designed. The Exploit, Validate and Fix screens, and all their figures, are placeholders. So are the figures and findings inside the trust card. The four texts beside the piles all repeat the section heading, as they do in Figma (`HEADLINE` and `INTRO` in `src/data/stages.ts`).
 - **Links.** Navigation and buttons point to `#` anchors. Product and Pentest have no dropdowns yet.
 
 ## Behaviour
 
 - The load sequence runs once. The four phases then play through once, until the visitor picks a tab or opens the guide.
-- Below the hero, the four stages follow the scroll without locking it. Each plays once, in order, and speeds up if the visitor scrolls ahead.
+- Below the hero, the four stages follow the scroll without locking it. Each plays once, in order, and speeds up if the visitor scrolls ahead. The piles never move relative to each other or change colour; where the picture is taller than the window it glides up as a whole. A finished stage is the artwork as drawn.
+- One pile detail differs from Figma: the release tabs sit 60px further along the third pile, because the pile above hides Release 2.6 at its original spot.
 - Canvas work stops when the section is off screen or the browser tab is hidden.
 - `prefers-reduced-motion` shows the finished page without movement.
-- Below 1000px the side scanners are hidden and only slim rails remain, and the four layers stack down the page instead of staying pinned.
+- Below 1000px the side scanners are hidden and only slim rails remain, and the texts beside the piles move below them.

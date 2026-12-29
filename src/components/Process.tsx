@@ -1,42 +1,48 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { STAGES } from '../data/stages';
+import { Fragment, useLayoutEffect, useRef } from 'react';
+import { HEADLINE, INTRO, NOTES, STAGES } from '../data/stages';
 import { useReducedMotion } from '../lib/hooks';
 import { ARRIVE, buildStage, buildTransfer } from '../lib/stageTimelines';
 import { useMedia } from '../lib/useMedia';
-import { StageContent } from './StageContent';
-import { Tier } from './Tier';
+import { Pile } from './Pile';
+import { Transfer } from './Transfer';
+import { Type } from './Type';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const LAST = STAGES.length - 1;
-/** Layer positions for each active stage: the stack opens above the active layer so nothing covers it. */
-const STACK = [
-  [0, 180, 360, 540],
-  [0, 380, 464, 548],
-  [0, 84, 464, 548],
-  [0, 84, 168, 548],
-];
+
+function Notes() {
+  return (
+    <ul className="notes">
+      {NOTES.map((n) => (
+        <li key={n.top} className={`note note--${n.side}`} style={{ '--at': n.top } as React.CSSProperties}>
+          <h3>
+            <Type cut="medium">{HEADLINE}</Type>
+          </h3>
+          <p>
+            <Type cut="regular-snug">{INTRO}</Type>
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function Process() {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const wide = useMedia('(min-width: 1000px) and (min-height: 540px)');
-  const pinned = wide && !reduced;
-
-  const [focus, setFocus] = useState(0);
-  /** Highest layer switched on, and highest layer whose sequence has finished. */
-  const [reached, setReached] = useState(reduced ? LAST : -1);
-  const [done, setDone] = useState(reduced ? LAST : -1);
-  const played = useRef(reduced ? LAST : -1);
+  const wide = useMedia('(min-width: 1000px)');
+  /** Highest stage that has finished. Stages play once, in order, whatever the scroll does. */
+  const played = useRef(-1);
 
   useLayoutEffect(() => {
     if (reduced) {
       played.current = LAST;
-      setReached(LAST);
-      setDone(LAST);
+      root.current!.dataset.finished = String(STAGES.length);
       return;
     }
     let target = -1;
@@ -44,112 +50,94 @@ export function Process() {
     let active: gsap.core.Timeline[] = [];
 
     const ctx = gsap.context(() => {
-      const tiers = gsap.utils.toArray<HTMLElement>('.tier', root.current);
-      const stages = STAGES.map((s, i) => buildStage(s.id, tiers[i]));
-      const links = tiers.slice(1).map((next, i) => buildTransfer(tiers[i], next, i));
-      for (let i = 0; i <= played.current; i++) stages[i].progress(1);
+      const piles = gsap.utils.toArray<HTMLElement>('.pile', root.current);
+      const gaps = gsap.utils.toArray<HTMLElement>('.transfer', root.current);
+      const stages = STAGES.map((s, i) => buildStage(s.id, piles[i]));
+      const links = gaps.map((gap, i) => buildTransfer(gap, piles[i + 1]));
+      for (let i = 0; i <= played.current; i++) {
+        stages[i].progress(1);
+        links[i - 1]?.progress(1);
+      }
 
       // Someone scrolling ahead should not have to wait: the sequence speeds up to catch them.
-      const pace = () => active.forEach((tl) => tl.timeScale(target > playing + 1 ? 4.5 : target > playing ? 2.4 : 1));
+      const pace = () => active.forEach((tl) => tl.timeScale(target > playing + 1 ? 3 : target > playing ? 1.6 : 1));
 
       const next = () => {
         if (playing >= 0) return pace();
-        if (played.current >= target) return setFocus(Math.max(0, target));
+        if (played.current >= target) return;
         const n = played.current + 1;
         playing = n;
         const stage = stages[n];
         stage.eventCallback('onComplete', () => {
           played.current = n;
+          root.current!.dataset.finished = String(n + 1);
           playing = -1;
-          setDone(n);
           next();
         });
-        const begin = () => {
-          setReached(n);
-          stage.play(0);
-        };
-        setFocus(n);
         if (n === 0) {
           active = [stage];
-          begin();
+          stage.play(0);
         } else {
           active = [links[n - 1], stage];
-          links[n - 1].call(begin, [], ARRIVE).play(0);
+          links[n - 1].call(() => stage.play(0), [], ARRIVE).play(0);
         }
         pace();
       };
-      const aim = (n: number) => {
-        if (n === target) return;
-        target = n;
-        next();
-      };
 
-      if (pinned) {
-        const sync = () => {
-          const box = track.current!.getBoundingClientRect();
-          const range = box.height - window.innerHeight;
-          aim(box.top > window.innerHeight * 0.5 ? -1 : gsap.utils.clamp(0, LAST, Math.floor((-box.top / range) * STAGES.length)));
-        };
-        ScrollTrigger.create({ trigger: track.current, start: 'top bottom', end: 'bottom top', onUpdate: sync, onRefresh: sync, onToggle: sync });
-      } else {
-        const measure = () =>
-          tiers.slice(0, -1).forEach((tier, i) => {
-            const y = (el: HTMLElement) => el.querySelector('.tier__iso')!.getBoundingClientRect().top;
-            tier.style.setProperty('--rail', `${y(tiers[i + 1]) - y(tier)}px`);
-          });
-        tiers.forEach((tier, i) =>
-          ScrollTrigger.create({
-            trigger: tier.querySelector('.tier__iso'),
-            start: 'top 68%',
-            onEnter: () => aim(Math.max(target, i)),
-            onRefresh: i === 0 ? measure : undefined,
-          }),
-        );
-      }
+      // The piles keep their arrangement. When it is taller than the window, the whole picture
+      // glides up while it is held in place, so the active pile stays in view.
+      const move = gsap.quickSetter(scene.current, 'y', 'px');
+      const sync = () => {
+        const { top, height } = track.current!.getBoundingClientRect();
+        const view = window.innerHeight;
+        const progress = gsap.utils.clamp(0, 1, -top / (height - view));
+        const room = view - scene.current!.offsetHeight;
+        move(room >= 0 ? room / 2 : room * progress);
+        const n = top > view * 0.45 ? -1 : Math.min(LAST, Math.floor(progress * STAGES.length));
+        if (n !== target) {
+          target = n;
+          next();
+        }
+      };
+      ScrollTrigger.create({ trigger: track.current, start: 'top bottom', end: 'bottom top', onUpdate: sync, onRefresh: sync, onToggle: sync });
+      sync();
     }, root);
 
-    // A sequence cut short by a layout change starts again from its beginning.
-    setReached(played.current);
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh);
     return () => ctx.revert();
-  }, [pinned, reduced]);
-
-  const jump = (i: number) => {
-    const el = track.current!;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const to = pinned
-      ? top + ((i + 0.5) / STAGES.length) * (el.offsetHeight - window.innerHeight)
-      : root.current!.querySelectorAll('.tier')[i].getBoundingClientRect().top + window.scrollY - 24;
-    window.scrollTo({ top: to, behavior: reduced ? 'auto' : 'smooth' });
-  };
+  }, [reduced, wide]);
 
   return (
-    <section ref={root} className={`band process ${pinned ? 'is-pinned' : 'is-flow'}`} aria-labelledby="process-title">
+    <section ref={root} className={`band process ${reduced ? 'is-still' : 'is-pinned'}`} aria-labelledby="process-title">
       <header className="process__head">
-        <h2 id="process-title">Hundreds of agents. Thousands of attack scenarios covered in hours.</h2>
-        <p>Find in hours what could stay hidden for years. Built on insights from 8,000+ real-world pentests.</p>
+        <h2 id="process-title">
+          <Type cut="medium">{HEADLINE}</Type>
+        </h2>
+        <p>
+          <Type cut="regular-tight">{INTRO}</Type>
+        </p>
       </header>
       <div ref={track} className="process__track">
         <div className="process__view">
-          <div className="process__stack">
+          <div ref={scene} className="process__scene">
             {STAGES.map((s, i) => (
-              <Tier
-                key={s.id}
-                {...s}
-                index={i}
-                at={STACK[focus][i]}
-                gap={(STACK[focus][i + 1] ?? 0) - STACK[focus][i]}
-                state={i <= done ? 'done' : i <= reached || i === 0 ? 'live' : 'idle'}
-                focused={pinned ? i === focus : i <= reached}
-                onJump={() => jump(i)}
-              >
-                <StageContent id={s.id} live={i <= reached} still={reduced} />
-              </Tier>
+              <Fragment key={s.id}>
+                <div className="process__layer" style={{ '--n': i } as React.CSSProperties}>
+                  <Pile {...s} />
+                </div>
+                {i < LAST && (
+                  <div className="process__layer process__layer--gap" style={{ '--n': i } as React.CSSProperties}>
+                    <Transfer />
+                  </div>
+                )}
+              </Fragment>
             ))}
+            {wide && <Notes />}
           </div>
         </div>
       </div>
+      {!wide && <Notes />}
     </section>
   );
 }
