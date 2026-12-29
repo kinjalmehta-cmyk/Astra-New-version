@@ -123,7 +123,7 @@ export function decodeTitle(title: Element) {
       clear(l);
     });
   const tl = gsap.timeline({ paused: true });
-  run(tl, 0, letters.length, { duration: 0.9, span: 0.22, lead: 0.85, hold: 0.07, code: false }, (i, flip) => {
+  run(tl, 0, letters.length, { duration: 0.6, span: 0.22, lead: 0.85, hold: 0.055, code: false }, (i, flip) => {
     const el = letters[i];
     clear(el);
     if (flip === HIDDEN) return el.setAttribute('visibility', 'hidden');

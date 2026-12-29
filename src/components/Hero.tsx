@@ -62,7 +62,8 @@ export function Hero() {
 
       // 3. Headline: a small lit square writes each word, then the gold catches the light once.
       const write = 1.05;
-      const each = 1.7 / words.length;
+      const writing = 1.15;
+      const each = writing / words.length;
       gsap.set(words, { clipPath: 'inset(-20% 104% -20% -2%)' });
       words.forEach((w, i) => {
         const at = write + i * each;
@@ -73,7 +74,7 @@ export function Hero() {
           at,
         );
       });
-      const written = write + 1.7 + 0.05;
+      const written = write + writing + 0.05;
       tl.set(caret, { autoAlpha: 1 }, write)
         .to(caret, { autoAlpha: 0, scale: 0.3, duration: 0.25 }, written)
         .set(words, { clearProps: 'clipPath' }, written + 0.1);
