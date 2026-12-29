@@ -94,7 +94,7 @@ function again(tl: Timeline, q: Pick, pile: Element) {
     const at = 0.65 + n * 1.38;
     const card = q(`[data-card="${key}"]`)[0];
     tl.from(card, { opacity: 0, y: -16, duration: BOX }, at).from(pick(card, '[data-p="name"]'), { opacity: 0, duration: 0.2 }, at + 0.14);
-    scan(tl, pile, at + 0.26, 313, 110, rows, (row, t) => {
+    scan(tl, pile, at + 0.26, 313, 173, rows, (row, t) => {
       // Lighter squares answer first, darker ones a moment later.
       tl.fromTo(
         pick(row, '[data-p="lit"]'),
@@ -103,7 +103,7 @@ function again(tl: Timeline, q: Pick, pile: Element) {
         t - 0.05,
       );
     });
-    const hit = at + 0.26 + SCAN * 0.62;
+    const hit = at + 0.26 + SCAN * 0.46;
     if (n === 1) tl.set(spot, { fill: '#e5484d' }, hit).to(spot, { opacity: 1, duration: 0.15 }, hit);
     if (n === 2) tl.to(spot, { fill: '#259f5c', duration: 0.25 }, hit);
     const end = at + 0.26 + SCAN - 0.05;
