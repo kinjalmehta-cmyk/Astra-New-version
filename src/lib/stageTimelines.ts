@@ -86,7 +86,7 @@ function deep(tl: Timeline, q: Pick) {
 }
 
 function again(tl: Timeline, q: Pick, pile: Element) {
-  const rows = q('[data-row]').slice(2); // the first two lie under the tabs
+  const rows = q('[data-row]');
   const spot = q('[data-p="spot"]');
   tl.from(q('[data-p="grid"]'), { opacity: 0, duration: TEXT }, 0.45);
   tl.set(spot, { opacity: 0 }, 0);
@@ -94,7 +94,7 @@ function again(tl: Timeline, q: Pick, pile: Element) {
     const at = 0.65 + n * 1.38;
     const card = q(`[data-card="${key}"]`)[0];
     tl.from(card, { opacity: 0, y: -16, duration: BOX }, at).from(pick(card, '[data-p="name"]'), { opacity: 0, duration: 0.2 }, at + 0.14);
-    scan(tl, pile, at + 0.26, 313, 141, rows, (row, t) => {
+    scan(tl, pile, at + 0.26, 313, 110, rows, (row, t) => {
       // Lighter squares answer first, darker ones a moment later.
       tl.fromTo(
         pick(row, '[data-p="lit"]'),

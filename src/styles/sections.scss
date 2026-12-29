@@ -134,7 +134,7 @@
 
 // Scan area: the whole face of the first pile, the grid of the third.
 .scan { --x: 18.2; --y: 170; --w: 340; --h: 340; --mid: 182; position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
-.pile--again .scan { --x: 198.1; --y: 237.8; --w: 282; --h: 141; --mid: 150; }
+.pile--again .scan { --x: 224.9; --y: 253.3; --w: 282; --h: 110; --mid: 150; }
 .scan__face {
   position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); overflow: hidden; border-radius: u(12); @include on-pile;
   .pile--again & { border-radius: 0; }

@@ -41,7 +41,7 @@ npm run preview  # serve the build
 
 - The load sequence runs once. The four phases then play through once, until the visitor picks a tab or opens the guide.
 - Below the hero, the story starts when the visitor arrives: the piles land one by one with the dashed lines between them, then stage, data transfer, stage and so on run without a break. It does not depend on scrolling, plays once, and waits while the section is off screen. The piles never move relative to each other or change colour; where the picture is taller than the window it glides up as a whole. A finished stage is the artwork as drawn.
-- One pile detail differs from Figma: the release tabs sit 60px further along the third pile, because the pile above hides Release 2.6 at its original spot.
+- One pile detail differs from Figma: the release tabs sit 60px further along the third pile, because the pile above hides Release 2.6 at its original spot. The grid beside them starts four rows later, which keeps the gap from the design.
 - Canvas work stops when the section is off screen or the browser tab is hidden.
 - `prefers-reduced-motion` shows the finished page without movement.
 - Below 1000px the side scanners are hidden and only slim rails remain, and the texts beside the piles move below them.
