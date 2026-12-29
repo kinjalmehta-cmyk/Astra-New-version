@@ -3,10 +3,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Fragment, useLayoutEffect, useRef } from 'react';
 import { HEADLINE, INTRO, NOTES, STAGES } from '../data/stages';
 import { useReducedMotion } from '../lib/hooks';
-import { ARRIVE, buildStage, buildTransfer } from '../lib/stageTimelines';
+import { ARRIVE, buildIntro, buildNote, buildStage, buildTransfer } from '../lib/stageTimelines';
 import { useMedia } from '../lib/useMedia';
 import { Pile } from './Pile';
-import { Transfer } from './Transfer';
+import { Rails, Transfer } from './Transfer';
 import { Type } from './Type';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,10 +19,10 @@ function Notes() {
       {NOTES.map((n) => (
         <li key={n.top} className={`note note--${n.side}`} style={{ '--at': n.top } as React.CSSProperties}>
           <h3>
-            <Type cut="medium">{HEADLINE}</Type>
+            <Type cut="medium">{n.title}</Type>
           </h3>
           <p>
-            <Type cut="regular-snug">{INTRO}</Type>
+            <Type cut="regular-snug">{n.text}</Type>
           </p>
         </li>
       ))}
@@ -36,68 +36,68 @@ export function Process() {
   const scene = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const wide = useMedia('(min-width: 1000px)');
-  /** Highest stage that has finished. Stages play once, in order, whatever the scroll does. */
-  const played = useRef(-1);
+  /** How far the story has played, in seconds, so a layout change picks up where it was. */
+  const reached = useRef(0);
 
   useLayoutEffect(() => {
     if (reduced) {
-      played.current = LAST;
+      reached.current = Infinity;
       root.current!.dataset.finished = String(STAGES.length);
       return;
     }
-    let target = -1;
-    let playing = -1;
-    let active: gsap.core.Timeline[] = [];
-
+    const story = gsap.timeline({ paused: true });
     const ctx = gsap.context(() => {
-      const piles = gsap.utils.toArray<HTMLElement>('.pile', root.current);
-      const gaps = gsap.utils.toArray<HTMLElement>('.transfer', root.current);
-      const stages = STAGES.map((s, i) => buildStage(s.id, piles[i]));
-      const links = gaps.map((gap, i) => buildTransfer(gap, piles[i + 1]));
-      for (let i = 0; i <= played.current; i++) {
-        stages[i].progress(1);
-        links[i - 1]?.progress(1);
-      }
+      const all = (s: string) => gsap.utils.toArray<HTMLElement>(s, root.current);
+      const piles = all('.pile');
+      const rails = all('.rails');
+      const gaps = all('.transfer');
+      const notes = all('.note');
 
-      // Someone scrolling ahead should not have to wait: the sequence speeds up to catch them.
-      const pace = () => active.forEach((tl) => tl.timeScale(target > playing + 1 ? 3 : target > playing ? 1.6 : 1));
-
-      const next = () => {
-        if (playing >= 0) return pace();
-        if (played.current >= target) return;
-        const n = played.current + 1;
-        playing = n;
-        const stage = stages[n];
-        stage.eventCallback('onComplete', () => {
-          played.current = n;
-          root.current!.dataset.finished = String(n + 1);
-          playing = -1;
-          next();
-        });
-        if (n === 0) {
-          active = [stage];
-          stage.play(0);
-        } else {
-          active = [links[n - 1], stage];
-          links[n - 1].call(() => stage.play(0), [], ARRIVE).play(0);
-        }
-        pace();
-      };
-
-      // The piles keep their arrangement. When it is taller than the window, the whole picture
-      // glides up while it is held in place, so the active pile stays in view.
-      const move = gsap.quickSetter(scene.current, 'y', 'px');
-      const sync = () => {
+      // When the picture is taller than the window it glides up with the active pile, or with the
+      // scroll once the visitor is further along. `hold` is the active pile's share of that way.
+      let hold = 0;
+      const glide = gsap.quickTo(scene.current, 'y', { duration: 0.7, ease: 'power2.out' });
+      const place = () => {
         const { top, height } = track.current!.getBoundingClientRect();
         const view = window.innerHeight;
-        const progress = gsap.utils.clamp(0, 1, -top / (height - view));
         const room = view - scene.current!.offsetHeight;
-        move(room >= 0 ? room / 2 : room * progress);
-        const n = top > view * 0.45 ? -1 : Math.min(LAST, Math.floor(progress * STAGES.length));
-        if (n !== target) {
-          target = n;
-          next();
-        }
+        glide(room >= 0 ? room / 2 : room * Math.max(hold, gsap.utils.clamp(0, 1, -top / (height - view))));
+        return { top, bottom: top + height, view };
+      };
+
+      // One continuous story: the piles land, then stage, transfer, stage, and so on without a break.
+      story.add(buildIntro(piles, rails));
+      STAGES.forEach((s, i) => {
+        if (i > 0) {
+          const start = story.duration();
+          story.add(buildTransfer(gaps[i - 1], rails[i - 1], piles[i]), start);
+          story.addLabel(s.id, start + ARRIVE);
+        } else story.addLabel(s.id);
+        story.call(
+          () => {
+            hold = i / LAST;
+            place();
+          },
+          [],
+          s.id,
+        );
+        if (wide) story.add(buildNote(notes[i]), s.id);
+        story.add(buildStage(s.id, piles[i]), s.id);
+        story.call(() => void (root.current!.dataset.finished = String(i + 1)));
+      });
+      // Below the piles on small screens, the texts come in as they are reached.
+      if (!wide)
+        notes.forEach((note) => ScrollTrigger.create({ trigger: note, start: 'top 88%', once: true, animation: buildNote(note) }));
+
+      // Arriving starts the story. It waits while the section is off screen and never starts over.
+      let begun = reached.current > 0;
+      if (begun) story.time(Math.min(reached.current, story.duration()), false);
+      const sync = () => {
+        const { top, bottom, view } = place();
+        if (top < view * 0.55) begun = true;
+        if (begun) story.paused(top > view * 0.9 || bottom < view * 0.15);
+        // Scrolled away above the finished section: the next visit starts from the top pile.
+        if (top > view * 0.6 && story.progress() === 1) hold = 0;
       };
       ScrollTrigger.create({ trigger: track.current, start: 'top bottom', end: 'bottom top', onUpdate: sync, onRefresh: sync, onToggle: sync });
       sync();
@@ -105,7 +105,11 @@ export function Process() {
 
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh);
-    return () => ctx.revert();
+    return () => {
+      reached.current = story.time();
+      story.kill();
+      ctx.revert();
+    };
   }, [reduced, wide]);
 
   return (
@@ -128,6 +132,7 @@ export function Process() {
                 </div>
                 {i < LAST && (
                   <div className="process__layer process__layer--gap" style={{ '--n': i } as React.CSSProperties}>
+                    <Rails />
                     <Transfer />
                   </div>
                 )}

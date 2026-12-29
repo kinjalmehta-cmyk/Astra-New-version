@@ -1,7 +1,20 @@
 import { memo } from 'react';
 import { CHARS, COLUMNS, EDGES, WALLS } from '../data/stream';
 
-/** Data running down the space between two piles: code on both walls, dashes down the corners. */
+/** Dashes down the outer corners between two piles. They stay; the front corner is part of the pile artwork. */
+export const Rails = memo(function Rails() {
+  return (
+    <div className="rails" aria-hidden="true">
+      {['left', 'right'].map((side) => (
+        <div key={side} className={`rail rail--${side}`}>
+          <i />
+        </div>
+      ))}
+    </div>
+  );
+});
+
+/** Data running down the space between two piles: code on both walls. */
 export const Transfer = memo(function Transfer() {
   return (
     <div className="transfer" aria-hidden="true">
@@ -16,11 +29,6 @@ export const Transfer = memo(function Transfer() {
               </div>
             </div>
           ))}
-        </div>
-      ))}
-      {['left', 'front', 'right'].map((side) => (
-        <div key={side} className={`rail rail--${side}`}>
-          <i />
         </div>
       ))}
     </div>

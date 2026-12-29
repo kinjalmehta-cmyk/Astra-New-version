@@ -20,8 +20,8 @@ npm run preview  # serve the build
 | `src/lib/dots.ts` | Data behind the main square chart in each phase |
 | `src/components/Trust.tsx` | Blue trust section below the hero |
 | `src/assets/piles/*.svg` | The four piles, converted from the Figma layers. `data-p` names the parts that animate |
-| `src/data/stages.ts` | Order of the piles, their screen-reader text, and the texts beside them |
-| `src/components/Process.tsx` | Scroll control for the four piles: which stage plays, and in what order |
+| `src/data/stages.ts` | Order of the piles, their screen-reader text, and the text beside each one |
+| `src/components/Process.tsx` | The story as one timeline, started and paused by the scroll position |
 | `src/components/Pile.tsx`, `Transfer.tsx` | One pile with its scanner, and the code running down between two piles |
 | `src/lib/stageTimelines.ts` | Timing of every stage, the scanner and the data transfer |
 | `src/components/Type.tsx`, `src/data/type.ts` | Text below the hero, drawn from Switzer outlines |
@@ -34,13 +34,13 @@ npm run preview  # serve the build
 ## Before launch
 
 - **Fonts.** The design uses Regesto Grotesk, Season Mix, Switzer and F37 Bolton. The files are not in this repository, so close free fonts stand in. `src/styles/_fonts.scss` shows how to add the originals. The headline and the two blue buttons are drawn from the original outlines in `src/data/headline.ts` and `src/data/labels.ts`; changing their wording means exporting new outlines. Text below the hero works the same way: wording inside the piles is part of the SVG files, and a sentence with a word missing from `src/data/type.ts` falls back to the stand-in font.
-- **Placeholder content.** Only Discover was designed. The Exploit, Validate and Fix screens, and all their figures, are placeholders. So are the figures and findings inside the trust card. The four texts beside the piles all repeat the section heading, as they do in Figma (`HEADLINE` and `INTRO` in `src/data/stages.ts`).
+- **Placeholder content.** Only Discover was designed. The Exploit, Validate and Fix screens, and all their figures, are placeholders. So are the figures and findings inside the trust card. The four texts beside the piles (`NOTES` in `src/data/stages.ts`) are draft copy; a changed word needs its outline in `src/data/type.ts`.
 - **Links.** Navigation and buttons point to `#` anchors. Product and Pentest have no dropdowns yet.
 
 ## Behaviour
 
 - The load sequence runs once. The four phases then play through once, until the visitor picks a tab or opens the guide.
-- Below the hero, the four stages follow the scroll without locking it. Each plays once, in order, and speeds up if the visitor scrolls ahead. The piles never move relative to each other or change colour; where the picture is taller than the window it glides up as a whole. A finished stage is the artwork as drawn.
+- Below the hero, the story starts when the visitor arrives: the piles land one by one with the dashed lines between them, then stage, data transfer, stage and so on run without a break. It does not depend on scrolling, plays once, and waits while the section is off screen. The piles never move relative to each other or change colour; where the picture is taller than the window it glides up as a whole. A finished stage is the artwork as drawn.
 - One pile detail differs from Figma: the release tabs sit 60px further along the third pile, because the pile above hides Release 2.6 at its original spot.
 - Canvas work stops when the section is off screen or the browser tab is hidden.
 - `prefers-reduced-motion` shows the finished page without movement.

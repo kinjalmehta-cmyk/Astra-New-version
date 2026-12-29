@@ -35,10 +35,30 @@ export const STAGES: { id: StageId; art: string; label: string }[] = [
 export const HEADLINE = 'Hundreds of agents. Thousands of attack scenarios covered in hours.';
 export const INTRO = 'Find in hours what could stay hidden for years. Built on insights from 8,000+ real-world pentests.';
 
-/** Texts beside the piles: side of the page and distance from the top of the first pile. */
-export const NOTES: { side: 'left' | 'right'; top: number }[] = [
-  { side: 'right', top: 114 },
-  { side: 'left', top: 346 },
-  { side: 'right', top: 581 },
-  { side: 'left', top: 838 },
+/** Text beside each pile, in the same order: side of the page and distance from the top of the first pile. */
+export const NOTES: { side: 'left' | 'right'; top: number; title: string; text: string }[] = [
+  {
+    side: 'right',
+    top: 114,
+    title: 'Every part of your attack surface, tested in hours.',
+    text: 'Logins, checkouts, search, files and APIs are tested side by side, across thousands of attack scenarios.',
+  },
+  {
+    side: 'left',
+    top: 346,
+    title: 'Small gaps, followed until they become real attack paths.',
+    text: 'Agents link weak spots the way an attacker would, so you can break the chain before an account is taken over.',
+  },
+  {
+    side: 'right',
+    top: 581,
+    title: 'Every release tested again, so every fix keeps holding.',
+    text: 'New ways in surface early, and each fix is checked again to prove that it holds.',
+  },
+  {
+    side: 'left',
+    top: 838,
+    title: 'Only real findings reach your team, each with a fix.',
+    text: 'False alarms are dropped. Confirmed issues are checked by a second, independent agent first.',
+  },
 ];

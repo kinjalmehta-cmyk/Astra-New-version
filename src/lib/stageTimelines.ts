@@ -140,24 +140,48 @@ function real(tl: Timeline, q: Pick) {
 
 export function buildStage(id: StageId, pile: Element) {
   const q: Pick = (s) => pick(pile, s);
-  const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
   heading(tl, q);
   ({ broad, deep, again, real })[id](tl, q, pile);
   return tl;
 }
 
+/** The text beside a pile arrives with the pile's own headline, then stays. */
+export const buildNote = (note: Element) =>
+  gsap
+    .timeline({ defaults: { ease: 'power3.out' } })
+    .from(note.children[0], { opacity: 0, y: 14, duration: HEADLINE }, 0)
+    .from(note.children[1], { opacity: 0, y: 10, duration: TEXT }, 0.2);
+
+/** On arrival the piles land one by one, each followed by the dashes that lead down to the next. */
+export function buildIntro(piles: Element[], rails: Element[]) {
+  const step = 0.42;
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  piles.forEach((pile, i) => {
+    tl.from(pile, { opacity: 0, yPercent: -9, duration: 0.4 }, i * step);
+    if (i === 0) return;
+    const at = (i - 1) * step + 0.22;
+    tl.fromTo(pick(rails[i - 1], '.rail'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'power1.inOut' }, at).from(
+      pick(pile, '[data-p="post-clip"]'),
+      { attr: { height: 0 }, duration: 0.34, ease: 'power1.inOut' },
+      at + 0.16,
+    );
+  });
+  return tl;
+}
+
 /** Data leaves the finished pile, runs down the walls and wakes the next pile as it lands. */
-export function buildTransfer(gap: Element, next: Element) {
-  const tl = gsap.timeline({ paused: true });
+export function buildTransfer(gap: Element, rails: Element, next: Element) {
+  const tl = gsap.timeline();
   const runs = pick(gap, '.wall__run');
-  tl.set(gap, { autoAlpha: 1 }, 0);
+  tl.fromTo(gap, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 0);
   // The walls run a beat apart. 52.4 is the height of the wall in percent of the code.
   runs.forEach((run, i) => tl.fromTo(run, { yPercent: -100 }, { yPercent: 52.4, duration: TRANSFER - 0.1, ease: 'none' }, i < runs.length / 2 ? 0 : 0.1));
-  tl.fromTo(pick(gap, '.rail'), { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' }, 0)
-    .fromTo(pick(gap, '.rail i'), { yPercent: -50 }, { yPercent: 0, duration: TRANSFER, ease: 'none' }, 0)
-    .to(pick(gap, '.rail'), { opacity: 0, duration: 0.25, ease: 'none' }, TRANSFER - 0.25)
+  // The dashes run down by exactly one pattern length, so they end where they rest.
+  tl.fromTo(pick(rails, '.rail i'), { yPercent: -50 }, { yPercent: 0, duration: TRANSFER, ease: 'none', immediateRender: false }, 0)
+    .fromTo(pick(next, '[data-p="post"]'), { y: 0 }, { y: 219, duration: TRANSFER, ease: 'none', immediateRender: false }, 0)
     .to(pick(next, '[data-p="dots"]'), { opacity: 0, duration: 0.35, ease: 'none' }, 0.3)
     .to(pick(next, '[data-p="veil"]'), { opacity: 0, duration: 0.35, ease: 'power1.inOut' }, ARRIVE - 0.2)
-    .set(gap, { autoAlpha: 0 }, TRANSFER + 0.02);
+    .set(gap, { autoAlpha: 0 }, TRANSFER);
   return tl;
 }
