@@ -3,8 +3,8 @@ import { CODE_GLYPHS, CODE_WIDTH, FRAGMENTS } from '../data/codeGlyphs';
 
 /**
  * Text that is decoded into place. A label fills with small data fragments, which turn into code
- * characters, drift into position and settle on the right letters from left to right. Labels on the piles are outlines (`data-t`), so the
- * characters are too; headlines on the page are live text.
+ * characters, drift into position and settle on the right letters from left to right. All of this text
+ * is outlines, so the characters are too.
  */
 interface Look {
   duration: number;
@@ -108,34 +108,31 @@ export function settle(root: Element) {
   });
 }
 
-/** Decodes a live headline. The real letters hold their place throughout, so no line ever moves. */
-export function decodeTitle(title: HTMLElement) {
-  const source = title.innerHTML;
-  const cells: HTMLElement[] = [];
-  const walk = (node: Node) => {
-    if (node.nodeType !== Node.TEXT_NODE) return Array.from(node.childNodes).forEach(walk);
-    const parts = document.createDocumentFragment();
-    for (const char of node.textContent!) {
-      if (char === ' ') {
-        parts.append(' ');
-        continue;
-      }
-      const cell = document.createElement('span');
-      cell.className = 'title__cell';
-      cell.textContent = char;
-      cells.push(cell);
-      parts.append(cell);
-    }
-    (node as ChildNode).replaceWith(parts);
-  };
-  walk(title);
-  const letters = cells.map((c) => c.textContent!);
-  const restore = () => void (title.innerHTML = source);
-  const tl = gsap.timeline({ paused: true, onComplete: restore });
-  run(tl, 0, cells.length, { duration: 0.9, span: 0.22, lead: 0.85, hold: 0.07, code: false }, (i, flip) => {
-    const cell = cells[i];
-    cell.classList.toggle('is-open', flip === DONE);
-    cell.dataset.c = flip < 0 ? '' : letters[pickFrom(i, flip, letters.length)];
+/** Decodes a headline of the page. Every letter keeps its own place, so no line ever moves. */
+export function decodeTitle(title: Element) {
+  const letters = Array.from(title.querySelectorAll('path'));
+  const final = letters.map((l) => l.getAttribute('d')!);
+  const middle = letters.map((l) => {
+    const box = l.getBBox();
+    return box.x + box.width / 2;
+  });
+  const clear = (l: Element) => ['transform', 'fill', 'opacity', 'visibility'].forEach((a) => l.removeAttribute(a));
+  const restore = () =>
+    letters.forEach((l, i) => {
+      l.setAttribute('d', final[i]);
+      clear(l);
+    });
+  const tl = gsap.timeline({ paused: true });
+  run(tl, 0, letters.length, { duration: 0.9, span: 0.22, lead: 0.85, hold: 0.07, code: false }, (i, flip) => {
+    const el = letters[i];
+    clear(el);
+    if (flip === HIDDEN) return el.setAttribute('visibility', 'hidden');
+    if (flip === DONE) return el.setAttribute('d', final[i]);
+    const j = pickFrom(i, flip, letters.length);
+    el.setAttribute('d', final[j]);
+    el.setAttribute('transform', `translate(${middle[i] - middle[j]} 0)`);
+    el.setAttribute('fill', BLUE);
+    el.setAttribute('opacity', '0.5');
   });
   return { tl, restore };
 }

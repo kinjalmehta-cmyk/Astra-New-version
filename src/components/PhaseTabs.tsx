@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { PHASES } from '../data/phases';
 import { Icon } from './Icon';
+import { Type } from './Type';
 
 interface Props {
   phase: number;
@@ -46,7 +47,9 @@ export function PhaseTabs({ phase, auto, paused, onSelect, onTimer }: Props) {
           }}
         >
           <Icon name={p.icon} size={20} />
-          <span>{p.label}</span>
+          <Type cut="caps" caps>
+            {p.label}
+          </Type>
           {auto && i === phase && <span className={paused ? 'tab__timer is-paused' : 'tab__timer'} onAnimationEnd={onTimer} />}
         </button>
       ))}

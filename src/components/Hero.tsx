@@ -14,6 +14,7 @@ import { PacketLayer } from './PacketLayer';
 import { PhaseTabs } from './PhaseTabs';
 import { SideField } from './SideField';
 import { SideScanner } from './SideScanner';
+import { Type } from './Type';
 
 /** Time for the squares to reach the next tab before the dashboard starts to change. */
 const TRAVEL = 420;
@@ -163,7 +164,9 @@ export function Hero() {
         <div className="hero__copy">
           <p className="badge">
             <img src={g2} alt="G2" />
-            <span>G2 Leader, Fall 2026</span>
+            <Type cut="badge" caps>
+              G2 Leader, Fall 2026
+            </Type>
           </p>
           <Headline />
           <div className="cta">
@@ -174,7 +177,7 @@ export function Hero() {
               </span>
             </a>
             <a href="#start" className="cta__link">
-              Start using in 3 minutes
+              <Type cut="medium">Start using in 3 minutes</Type>
             </a>
           </div>
         </div>

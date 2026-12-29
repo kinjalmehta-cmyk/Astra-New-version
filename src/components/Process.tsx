@@ -8,7 +8,6 @@ import { ARRIVE, buildIntro, buildNote, buildStage, buildTransfer } from '../lib
 import { useMedia } from '../lib/useMedia';
 import { Pile } from './Pile';
 import { Rails, Transfer } from './Transfer';
-import { Title } from './Title';
 import { Type } from './Type';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -117,7 +116,7 @@ export function Process() {
 
   // The section headline is decoded once, as it scrolls into view.
   useLayoutEffect(() => {
-    const title = root.current!.querySelector<HTMLElement>('.title');
+    const title = root.current!.querySelector<HTMLElement>('#process-title .type');
     if (reduced || !title) return;
     const { tl, restore } = decodeTitle(title);
     const trigger = ScrollTrigger.create({ trigger: title, start: 'top 82%', once: true, onEnter: () => tl.play() });
@@ -132,9 +131,9 @@ export function Process() {
     <section ref={root} className={`band process ${reduced ? 'is-still' : 'is-pinned'}`} aria-labelledby="process-title">
       <header className="process__head">
         <h2 id="process-title">
-          <Title cut="medium" weight={500}>
+          <Type cut="season">
             {HEADLINE}
-          </Title>
+          </Type>
         </h2>
         <p>
           <Type cut="regular-tight">{INTRO}</Type>

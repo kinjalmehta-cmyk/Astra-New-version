@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { Num } from './Num';
 import { PanelB } from './PanelB';
 import { Swap } from './Swap';
+import { Type } from './Type';
 
 const NAV: [IconName, string][] = [
   ['home', 'Home'],
@@ -66,13 +67,15 @@ export function Dashboard({ phase, live, onScan }: Props) {
         <div className="main" data-reveal="panel">
           <header className="main__head" data-reveal="item">
             <Swap k={phase.title}>
-              <h2>{phase.title}</h2>
+              <h2>
+                <Type cut="season">{phase.title}</Type>
+              </h2>
             </Swap>
             <span className="main__settings">
               <Icon name="scan" size={20} />
             </span>
             <button type="button" className="main__scan" onClick={onScan}>
-              Start a Scan <Icon name="play" size={14} />
+              <Type cut="bolton">Start a Scan</Type> <Icon name="play" size={14} />
             </button>
           </header>
 
@@ -87,10 +90,10 @@ export function Dashboard({ phase, live, onScan }: Props) {
                 </dt>
                 <dd>
                   {typeof m.value === 'number' ? (
-                    <Num value={m.value} live={live} delay={0.1 + i * 0.1} />
+                    <Num cut="season" value={m.value} live={live} delay={0.1 + i * 0.1} />
                   ) : (
                     <Swap k={m.value} delay={200}>
-                      {m.value}
+                      <Type cut="season">{m.value}</Type>
                     </Swap>
                   )}
                 </dd>

@@ -13,16 +13,6 @@
   letter-spacing: 0.01em;
 }
 
-// Outlined text (components/Type.tsx): each word is an inline drawing, as tall as a capital letter.
-.type svg { display: inline-block; height: 0.7em; vertical-align: baseline; overflow: visible; fill: currentColor; }
-.type { display: block; }
-// Section headlines in Season Mix. While one is decoded, every letter keeps its place (lib/decode.ts).
-.title { display: block; font-family: var(--serif); letter-spacing: 0; b { font-weight: 600; } }
-.title__cell {
-  position: relative; color: transparent;
-  &.is-open { color: inherit; }
-  &:not(.is-open)::before { content: attr(data-c); position: absolute; left: 50%; translate: -50% 0; color: #2862fa; opacity: 0.5; }
-}
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 // The Astra "a", cut from the logo.
@@ -94,7 +84,7 @@
   dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: u(7); }
   dl > div { padding: u(10) u(12); border-radius: u(6); background: #f3f6fb; }
   dt { font-size: text(12.5, 9.5px); color: #666b75; }
-  dd { margin-top: u(2); font-family: var(--serif); font-size: u(25); line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+  dd { margin-top: u(2); font-size: u(25); line-height: 1.15; }
   ul { margin-top: u(10); }
   &__row {
     display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: u(11); margin: 0 u(-8); padding: u(9) u(8); border-radius: u(6); border-top: 1px solid var(--panel-rule);

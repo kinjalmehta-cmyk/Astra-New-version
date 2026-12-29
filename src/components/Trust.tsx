@@ -7,7 +7,6 @@ import { flip } from '../lib/stageTimelines';
 import { Flip } from './Flip';
 import { Glyph } from './Glyph';
 import { Num } from './Num';
-import { Title } from './Title';
 import { Type } from './Type';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -78,9 +77,9 @@ export function Trust() {
       <div className="trust__inner">
         <div className="trust__copy">
           <h2 id="trust-title" className="trust__title">
-            <Title cut="regular" weight={400} strong="1,200+">
+            <Type cut="season-light">
               Security teams don’t trust easily. 1,200+ of them chose us for a reason.
-            </Title>
+            </Type>
           </h2>
           <ul className="trust__badges">
             <li>
@@ -128,19 +127,19 @@ export function Trust() {
                 <div>
                   <dt>Confirmed</dt>
                   <dd>
-                    <Num value={548} live={live} />
+                    <Num cut="season" value={548} live={live} />
                   </dd>
                 </div>
                 <div>
                   <dt>Urgent</dt>
                   <dd>
-                    <Num value={37} live={live} />
+                    <Num cut="season" value={37} live={live} />
                   </dd>
                 </div>
                 <div>
                   <dt>Fixed</dt>
                   <dd>
-                    <Num value={431} live={live} />
+                    <Num cut="season" value={431} live={live} />
                   </dd>
                 </div>
               </dl>

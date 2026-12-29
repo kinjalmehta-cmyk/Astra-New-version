@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Phase, Slot } from '../data/phases';
 import pointer from '../assets/pointer.svg';
+import { Type } from './Type';
 
 interface Box { x: number; y: number; w: number; h: number }
 interface Layout { u: number; w: number; bottom: number; ring: Box; tip: { x: number; y: number } }
@@ -140,7 +141,9 @@ export function GuidedTour({ phase, ready, onOpen, onOpenChange }: Props) {
             >
               <div key={step} className="tour__text">
                 <span className="tour__phase">{phase.label}</span>
-                <h3>{current.title}</h3>
+                <h3>
+                  <Type cut="season">{current.title}</Type>
+                </h3>
                 <p>{current.body}</p>
               </div>
               <footer>

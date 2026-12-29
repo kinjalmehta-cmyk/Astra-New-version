@@ -5,6 +5,7 @@ import { useReducedMotion } from '../lib/hooks';
 import { Icon } from './Icon';
 import { Num } from './Num';
 import { Swap } from './Swap';
+import { Type } from './Type';
 
 const BARS = 60;
 
@@ -38,7 +39,11 @@ export function LiveCard({ phase, live, run }: { phase: Phase; live: boolean; ru
     <section className="live" data-slot="live" aria-label={eyebrow}>
       <div className="live__eyebrow">
         <Icon name="web" size={14.842} />
-        <Swap k={phase.id}>{eyebrow}</Swap>
+        <Swap k={phase.id}>
+          <Type cut="regesto-light" caps>
+            {eyebrow}
+          </Type>
+        </Swap>
       </div>
       <div className="live__bars" aria-hidden="true">
         <span ref={fill} className="live__fill" />
@@ -46,21 +51,25 @@ export function LiveCard({ phase, live, run }: { phase: Phase; live: boolean; ru
       </div>
       <hr />
       <Swap k={phase.id} className="live__title" delay={60}>
-        <h2>{title}</h2>
+        <h2>
+          <Type cut="regesto">{title}</Type>
+        </h2>
       </Swap>
       <Swap k={phase.id} className="live__body" delay={110}>
-        <p>{body}</p>
+        <p>
+          <Type cut="regesto">{body}</Type>
+        </p>
       </Swap>
       <dl className="live__stats">
         {stats.map((s, i) => (
           <div key={i}>
             <dt>
               <Swap k={phase.id + s.label} delay={140 + i * 50}>
-                {s.label}
+                <Type cut="regesto-light">{s.label}</Type>
               </Swap>
             </dt>
             <dd>
-              <Num value={s.value} live={live} delay={0.15 + i * 0.08} />
+              <Num cut="regesto-figures" value={s.value} live={live} delay={0.15 + i * 0.08} />
             </dd>
           </div>
         ))}

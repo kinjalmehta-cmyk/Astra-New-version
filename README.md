@@ -25,8 +25,7 @@ npm run preview  # serve the build
 | `src/components/Pile.tsx`, `Transfer.tsx` | One pile with its scanner, and the code running down between two piles |
 | `src/lib/stageTimelines.ts` | Timing of every stage, the scanner and the data transfer |
 | `src/lib/decode.ts`, `src/data/codeGlyphs.ts` | The decode effect on the text inside the piles and on the section headline |
-| `src/components/Title.tsx`, `src/lib/headlineFont.ts` | Section headlines in Season Mix, and where its files go |
-| `src/components/Type.tsx`, `src/data/type.ts` | Text below the hero, drawn from Switzer outlines |
+| `src/components/Type.tsx`, `src/data/type.ts` | Text in the typefaces of the design, drawn word by word from outlines |
 | `src/styles/main.scss` | Base and hero styles |
 | `src/styles/sections.scss` | Styles for the two sections below the hero |
 | `src/styles/_tokens.scss` | Colours, fonts and the `--u` unit |
@@ -35,7 +34,7 @@ npm run preview  # serve the build
 
 ## Before launch
 
-- **Fonts.** The design uses Regesto Grotesk, Season Mix, Switzer and F37 Bolton. The files are not in this repository. **Season Mix** (all headlines) is switched on by putting `SeasonMix-Regular`, `SeasonMix-Medium` and `SeasonMix-SemiBold` (`.woff2` or `.ttf`) in `src/assets/fonts`; that folder is ignored by git because the licence does not allow the files on a public server. Until then the headlines show their earlier outlines. For the other families close free fonts stand in, and `src/styles/_fonts.scss` shows how to add the originals. The two blue buttons, and the headline without Season Mix, are drawn from outlines in `src/data/headline.ts` and `src/data/labels.ts`; changing their wording means exporting new outlines. Text below the hero works the same way: wording inside the piles is part of the SVG files, and a sentence with a word missing from `src/data/type.ts` falls back to the stand-in font.
+- **Fonts.** The design uses Switzer, Season Mix, Regesto Grotesk and F37 Bolton. Their files are not in this repository; the text is drawn from outlines instead (`src/data/type.ts`, `headline.ts`, `labels.ts` and the pile SVGs), so it looks the same everywhere. A changed or new word needs its outline there, otherwise that sentence falls back to Inter. Season Mix was supplied as a trial version: buy the licences before the site goes live.
 - **Placeholder content.** Only Discover was designed. The Exploit, Validate and Fix screens, and all their figures, are placeholders. So are the figures and findings inside the trust card. The four texts beside the piles (`NOTES` in `src/data/stages.ts`) are draft copy; a changed word needs its outline in `src/data/type.ts`.
 - **Links.** Navigation and buttons point to `#` anchors. Product and Pentest have no dropdowns yet.
 

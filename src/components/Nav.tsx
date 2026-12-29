@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ButtonText } from './ButtonText';
 import { Icon } from './Icon';
+import { Type } from './Type';
 
 const LINKS: { label: string; menu?: boolean }[] = [
   { label: 'Product', menu: true },
@@ -21,17 +22,17 @@ export function Nav() {
         <nav id="site-nav" className="nav__links" aria-label="Main">
           {LINKS.map((l) => (
             <a key={l.label} href={`#${l.label.toLowerCase()}`} data-intro="link" onClick={() => setOpen(false)}>
-              {l.label}
+              <Type cut="medium">{l.label}</Type>
               {l.menu && <Icon name="chevron" size={16} />}
             </a>
           ))}
           <a href="#sign-in" className="nav__signin-mobile" onClick={() => setOpen(false)}>
-            Sign In
+            <Type cut="regular">Sign In</Type>
           </a>
         </nav>
         <div className="nav__end">
           <a href="#sign-in" className="nav__signin" data-intro="end">
-            Sign In
+            <Type cut="regular">Sign In</Type>
           </a>
           <a href="#sales" className="btn btn--nav" data-intro="end">
             <ButtonText label="sales" />

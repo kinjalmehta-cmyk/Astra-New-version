@@ -1,32 +1,24 @@
 import { HEADLINE_WORDS } from '../data/headline';
-import { HAS_HEADLINE_FONT } from '../lib/headlineFont';
 
 const LINE = 70.4;
-/** Top of the text box relative to the outlines, from the Figma export. */
+/** Top of the text box relative to the outlines. */
 const TOP = -12.6;
 /** Left edge of each gold word inside the "#1 pentest" gradient box. */
 const GOLD_OFFSET = [1.27, 78.6];
-/** With the Season Mix files present the words are live text: their widths at 64px, and the baseline. */
-const LIVE_WIDTHS = [64.45, 214.98, 244.54, 80.13, 359.42, 43.78, 182.4, 88, 244.35, 54.66, 246.98, 188.03];
-const BASELINE = 45.67;
 
-/**
- * The headline is set in Season Mix when its files are there (lib/headlineFont.ts), otherwise it
- * ships as outlines exported from the design. The real text stays in the heading for search engines and screen readers.
- */
+/** The headline as Season Mix outlines. The real text stays in the heading for search engines and screen readers. */
 export function Headline() {
   return (
-    <h1 className={HAS_HEADLINE_FONT ? 'headline headline--live' : 'headline'}>
+    <h1 className="headline">
       <span className="sr-only">{HEADLINE_WORDS.map((w) => w.text).join(' ')}</span>
       <span className="headline__words" aria-hidden="true">
         {HEADLINE_WORDS.map((word, i) => {
           const gold = i < 2;
           const o = GOLD_OFFSET[i];
-          const width = HAS_HEADLINE_FONT ? LIVE_WIDTHS[i] : word.w;
-          const draw = (fill: string) => (HAS_HEADLINE_FONT ? <text y={BASELINE} fill={fill}>{word.text}</text> : <path d={word.d} fill={fill} />);
+          const draw = (fill: string) => <path d={word.d} fill={fill} />;
           return (
-            <span key={i} className={gold ? 'word word--gold' : 'word'} data-word style={{ width: `calc(${width} * var(--h))` }}>
-              <svg viewBox={`0 ${TOP} ${width} ${LINE}`}>
+            <span key={i} className={gold ? 'word word--gold' : 'word'} data-word style={{ width: `calc(${word.w} * var(--h))` }}>
+              <svg viewBox={`0 ${TOP} ${word.w} ${LINE}`}>
                 {gold && (
                   <defs>
                     <linearGradient id={`gold-${i}`} gradientUnits="userSpaceOnUse" x1={70.1 - o} y1={-68.6} x2={215.9 - o} y2={113.8}>
