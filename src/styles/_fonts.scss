@@ -1,6 +1,7 @@
 // The design uses Regesto Grotesk, Season Mix, Switzer and F37 Bolton. These are licensed, so the
-// files are not in this repository. To switch them on, put the .woff2 files in src/assets/fonts
-// and add one rule per file, for example:
+// files are not in this repository. Season Mix is picked up by lib/headlineFont.ts as soon as its
+// files are in src/assets/fonts. For the others, put the .woff2 files there and add one rule per
+// file, for example:
 //
 // @font-face {
 //   font-family: 'Regesto Grotesk';

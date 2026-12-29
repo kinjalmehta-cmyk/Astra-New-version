@@ -2,11 +2,13 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Fragment, useLayoutEffect, useRef } from 'react';
 import { HEADLINE, INTRO, NOTES, STAGES } from '../data/stages';
+import { decodeTitle, settle } from '../lib/decode';
 import { useReducedMotion } from '../lib/hooks';
 import { ARRIVE, buildIntro, buildNote, buildStage, buildTransfer } from '../lib/stageTimelines';
 import { useMedia } from '../lib/useMedia';
 import { Pile } from './Pile';
 import { Rails, Transfer } from './Transfer';
+import { Title } from './Title';
 import { Type } from './Type';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -70,7 +72,7 @@ export function Process() {
       STAGES.forEach((s, i) => {
         if (i > 0) {
           const start = story.duration();
-          story.add(buildTransfer(gaps[i - 1], rails[i - 1], piles[i]), start);
+          story.add(buildTransfer(gaps[i - 1], rails[i - 1], piles[i - 1], piles[i]), start);
           story.addLabel(s.id, start + ARRIVE);
         } else story.addLabel(s.id);
         story.call(
@@ -109,14 +111,30 @@ export function Process() {
       reached.current = story.time();
       story.kill();
       ctx.revert();
+      settle(root.current!);
     };
   }, [reduced, wide]);
+
+  // The section headline is decoded once, as it scrolls into view.
+  useLayoutEffect(() => {
+    const title = root.current!.querySelector<HTMLElement>('.title');
+    if (reduced || !title) return;
+    const { tl, restore } = decodeTitle(title);
+    const trigger = ScrollTrigger.create({ trigger: title, start: 'top 82%', once: true, onEnter: () => tl.play() });
+    return () => {
+      trigger.kill();
+      tl.kill();
+      restore();
+    };
+  }, [reduced]);
 
   return (
     <section ref={root} className={`band process ${reduced ? 'is-still' : 'is-pinned'}`} aria-labelledby="process-title">
       <header className="process__head">
         <h2 id="process-title">
-          <Type cut="medium">{HEADLINE}</Type>
+          <Title cut="medium" weight={500}>
+            {HEADLINE}
+          </Title>
         </h2>
         <p>
           <Type cut="regular-tight">{INTRO}</Type>

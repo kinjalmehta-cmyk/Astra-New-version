@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import type { StageId } from '../data/stages';
+import { LOOKS, decode } from './decode';
 
 type Timeline = gsap.core.Timeline;
 type Pick = (selector: string) => SVGGraphicsElement[];
@@ -29,17 +30,18 @@ export function flip(tl: Timeline, el: HTMLElement, at: number) {
 
 /** Each tween starts from the hidden state and ends on the artwork as drawn, so a finished pile is the design. */
 function heading(tl: Timeline, q: Pick) {
-  tl.from(q('[data-p="title"]'), { opacity: 0, x: -10, y: 6, duration: HEADLINE }, 0).from(
-    q('[data-p="lead"]'),
-    { opacity: 0, x: -8, y: 5, duration: TEXT },
-    0.28,
-  );
+  decode(tl, q('[data-p="title"]'), 0, LOOKS.headline);
+  decode(tl, q('[data-p="lead"]'), 0.22, LOOKS.text);
 }
 
-/** A box settles onto the pile, then its icon, name and note fill in one after another. */
+/** A box settles onto the pile, its icon appears, then its name and note are decoded one after another. */
 function box(tl: Timeline, card: Element, at: number, parts = ['icon', 'name', 'note']) {
   tl.from(card, { opacity: 0, y: -16, duration: BOX }, at);
-  parts.forEach((p, i) => tl.from(pick(card, `[data-p="${p}"]`), { opacity: 0, duration: 0.22 }, at + 0.16 + i * 0.1));
+  parts.forEach((p, i) => {
+    const part = pick(card, `[data-p="${p}"]`);
+    if (p === 'icon') tl.from(part, { opacity: 0, duration: 0.22 }, at + 0.16);
+    else decode(tl, part, at + 0.14 + i * 0.1, LOOKS.label);
+  });
 }
 
 /** Depth of a point across the pile: 0 at the back edge, 340 at the front (see the artwork's grid). */
@@ -66,7 +68,7 @@ function scan(tl: Timeline, pile: Element, at: number, from: number, travel: num
 function broad(tl: Timeline, q: Pick, pile: Element) {
   const cards = ['login', 'checkout', 'search', 'files', 'api'].map((k) => q(`[data-card="${k}"]`)[0]);
   cards.forEach((card, i) => box(tl, card, 0.52 + i * STAGGER));
-  tl.from(q('[data-p="total"]'), { opacity: 0, x: -8, y: 5, duration: TEXT }, 1.2);
+  decode(tl, q('[data-p="total"]'), 1.1, LOOKS.text);
   scan(tl, pile, 1.45, 340, 340, cards, (card, at) => {
     tl.to(pick(card, '[data-p="face"]'), { fill: '#cfe0ff', duration: 0.12, yoyo: true, repeat: 1, repeatDelay: 0.08 }, at - 0.06).to(
       pick(card, '[data-p="icon"] path'),
@@ -82,7 +84,8 @@ function deep(tl: Timeline, q: Pick) {
   tl.from(q('[data-p="link"]'), { opacity: 0, duration: 0.25, stagger: STAGGER }, at + 0.35)
     .from(q('[data-p="chain"]'), { opacity: 0, duration: 0.25 }, at + 0.85)
     .from(q('[data-p="break"]'), { opacity: 0, y: -8, duration: 0.25 }, at + 1)
-    .from(q('[data-p="say"]'), { opacity: 0, x: -8, y: 5, duration: TEXT }, at + 1.08);
+    .from(q('[data-p="halo"]'), { opacity: 0, duration: 0.25 }, at + 1.08);
+  decode(tl, q('[data-p="say"]'), at + 1.08, LOOKS.text);
 }
 
 function again(tl: Timeline, q: Pick, pile: Element) {
@@ -93,7 +96,8 @@ function again(tl: Timeline, q: Pick, pile: Element) {
   ['r24', 'r25', 'r26'].forEach((key, n) => {
     const at = 0.65 + n * 1.38;
     const card = q(`[data-card="${key}"]`)[0];
-    tl.from(card, { opacity: 0, y: -16, duration: BOX }, at).from(pick(card, '[data-p="name"]'), { opacity: 0, duration: 0.2 }, at + 0.14);
+    tl.from(card, { opacity: 0, y: -16, duration: BOX }, at);
+    decode(tl, pick(card, '[data-p="name"]'), at + 0.14, LOOKS.label);
     scan(tl, pile, at + 0.26, 313, 173, rows, (row, t) => {
       // Lighter squares answer first, darker ones a moment later.
       tl.fromTo(
@@ -107,11 +111,8 @@ function again(tl: Timeline, q: Pick, pile: Element) {
     if (n === 1) tl.set(spot, { fill: '#e5484d' }, hit).to(spot, { opacity: 1, duration: 0.15 }, hit);
     if (n === 2) tl.to(spot, { fill: '#259f5c', duration: 0.25 }, hit);
     const end = at + 0.26 + SCAN - 0.05;
-    tl.from(pick(card, '[data-p="icon"]'), { opacity: 0, scale: 0.4, transformOrigin: '50% 50%', duration: 0.25, ease: 'back.out(2)' }, end).from(
-      pick(card, '[data-p="note"]'),
-      { opacity: 0, x: -5, y: 3, duration: 0.22 },
-      end + 0.06,
-    );
+    tl.from(pick(card, '[data-p="icon"]'), { opacity: 0, scale: 0.4, transformOrigin: '50% 50%', duration: 0.25, ease: 'back.out(2)' }, end);
+    decode(tl, pick(card, '[data-p="note"]'), end + 0.04, LOOKS.label);
   });
 }
 
@@ -123,19 +124,21 @@ function real(tl: Timeline, q: Pick) {
     const el = card(key);
     box(tl, el, at, ['icon', 'name']);
     tl.to(pick(el, '[data-p="face"] rect[fill]:first-child'), { fill: tint, duration: 0.14, yoyo: true, repeat: 1 }, at + 0.32)
-      .set(pick(el, '[data-p="face"] rect[fill]:first-child'), { fill: back }, at + 0.62)
-      .from(pick(el, '[data-p="note"]'), { opacity: 0, x: -6, y: 4, duration: 0.25 }, at + 0.5);
+      .set(pick(el, '[data-p="face"] rect[fill]:first-child'), { fill: back }, at + 0.62);
+    decode(tl, pick(el, '[data-p="note"]'), at + 0.46, LOOKS.label);
   };
   verify('orders', '#dfe9ff', '#fff');
   at = 1.5;
   box(tl, card('login'), at - 0.12);
   verify('accounts', '#5b8ff7', '#2c6cf0');
   at = 2.45;
-  tl.from(q('[data-p="finding"]'), { opacity: 0, x: -8, y: 5, duration: TEXT }, at)
+  tl.from(q('[data-p="finding"] > g:first-child'), { opacity: 0, duration: 0.22 }, at)
     .from(q('[data-p="panel"]'), { opacity: 0, y: -12, duration: BOX }, at + 0.1)
-    .from(q('[data-p="agent"]'), { opacity: 0, duration: 0.2, stagger: STAGGER }, at + 0.25)
-    .from(q('[data-p="got"]'), { opacity: 0, x: -6, y: 4, duration: 0.25, stagger: STAGGER }, at + 0.4)
     .from(q('[data-p="fix"]'), { opacity: 0, y: -14, duration: BOX }, at + 0.62);
+  decode(tl, q('[data-p="finding"]'), at, LOOKS.label);
+  q('[data-p="agent"]').forEach((el, i) => decode(tl, [el], at + 0.22 + i * STAGGER, LOOKS.label));
+  q('[data-p="got"]').forEach((el, i) => decode(tl, [el], at + 0.38 + i * STAGGER, LOOKS.label));
+  decode(tl, q('[data-p="fix"]'), at + 0.74, LOOKS.label);
 }
 
 export function buildStage(id: StageId, pile: Element) {
@@ -170,8 +173,15 @@ export function buildIntro(piles: Element[], rails: Element[]) {
   return tl;
 }
 
+/** Only the active pile is blue. The finished one goes back to grey as the data leaves it, then the next one lights up. */
+function handOver(tl: Timeline, from: Element, to: Element, at: number) {
+  tl.to(pick(from, '[data-p="edge"]'), { opacity: 0, duration: 0.4, ease: 'sine.inOut' }, at - 0.35)
+    .to(pick(from, '[data-p="body"]'), { opacity: 0.55, duration: 0.5, ease: 'sine.inOut' }, at - 0.35)
+    .to(pick(to, '[data-p="edge"]'), { opacity: 1, duration: 0.4, ease: 'sine.inOut' }, at);
+}
+
 /** Data leaves the finished pile, runs down the walls and wakes the next pile as it lands. */
-export function buildTransfer(gap: Element, rails: Element, next: Element) {
+export function buildTransfer(gap: Element, rails: Element, from: Element, next: Element) {
   const tl = gsap.timeline();
   const runs = pick(gap, '.wall__run');
   tl.fromTo(gap, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 0);
@@ -183,5 +193,6 @@ export function buildTransfer(gap: Element, rails: Element, next: Element) {
     .to(pick(next, '[data-p="dots"]'), { opacity: 0, duration: 0.35, ease: 'none' }, 0.3)
     .to(pick(next, '[data-p="veil"]'), { opacity: 0, duration: 0.35, ease: 'power1.inOut' }, ARRIVE - 0.2)
     .set(gap, { autoAlpha: 0 }, TRANSFER);
+  handOver(tl, from, next, ARRIVE - 0.1);
   return tl;
 }

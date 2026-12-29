@@ -35,6 +35,9 @@ export function Nav() {
           </a>
           <a href="#sales" className="btn btn--nav" data-intro="end">
             <ButtonText label="sales" />
+            <span className="btn__arrow">
+              <Icon name="chevron" size={16} />
+            </span>
           </a>
           <button
             type="button"

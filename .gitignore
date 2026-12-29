@@ -2,3 +2,6 @@ node_modules
 dist
 *.local
 .DS_Store
+
+# Licensed typefaces: never commit these to a public repository.
+src/assets/fonts/*

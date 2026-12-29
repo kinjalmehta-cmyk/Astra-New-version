@@ -16,6 +16,13 @@
 // Outlined text (components/Type.tsx): each word is an inline drawing, as tall as a capital letter.
 .type svg { display: inline-block; height: 0.7em; vertical-align: baseline; overflow: visible; fill: currentColor; }
 .type { display: block; }
+// Section headlines in Season Mix. While one is decoded, every letter keeps its place (lib/decode.ts).
+.title { display: block; font-family: var(--serif); letter-spacing: 0; b { font-weight: 600; } }
+.title__cell {
+  position: relative; color: transparent;
+  &.is-open { color: inherit; }
+  &:not(.is-open)::before { content: attr(data-c); position: absolute; left: 50%; translate: -50% 0; color: #2862fa; opacity: 0.5; }
+}
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 // The Astra "a", cut from the logo.
@@ -108,19 +115,19 @@
 }
 
 // ---------------------------------------------------------------- how Astra works
-// Positions and sizes are the Figma frame's: piles 626 x 361, one every 237, starting 635 from the left.
+// Positions and sizes are the Figma frame's: piles 626 x 361, one every 237, starting 655 from the left.
 .process {
   background: #fff; overflow: clip;
   &__head {
-    display: grid; justify-items: center; width: min(100% - 40px, u(1202)); margin: 0 auto; padding-top: text(120, 88px); text-align: center;
-    h2 { font-size: text(64, 32px); line-height: 1.1; color: #000; }
+    display: grid; justify-items: center; width: min(100% - 40px, u(1156)); margin: 0 auto; padding-top: text(120, 88px); text-align: center;
+    h2 { font-size: text(56, 32px); line-height: 1.1; color: #000; @media (max-width: 999px) { text-wrap: balance; } }
     p { width: min(100%, text(563, 440px)); margin-top: text(20, 16px); font-size: text(20, 16px); line-height: 1.32; color: rgb(27 27 27 / 0.8); }
   }
   &.is-pinned &__track { height: 200vh; }
   &.is-pinned &__view { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
-  &__track { margin-top: u(15); }
+  &__track { margin-top: u(32); }
   &__scene { position: relative; width: u(1920); height: u(1072 + 72); margin: 0 auto; }
-  &__layer { position: absolute; left: u(635); top: calc((36 + var(--n) * 237) * var(--u)); z-index: calc(8 - var(--n) * 2); }
+  &__layer { position: absolute; left: u(655); top: calc((36 + var(--n) * 237) * var(--u)); z-index: calc(8 - var(--n) * 2); }
   &__layer--gap { z-index: calc(7 - var(--n) * 2); pointer-events: none; }
   &.is-still &__track { padding-bottom: u(60); }
 }
@@ -128,6 +135,10 @@
 // Waiting piles are paler and hold dotted lines where their content will be.
 .pile [data-p='veil'] { opacity: 0.5; }
 .pile--broad [data-p='veil'], .pile--broad [data-p='dots'], .is-still .pile [data-p='veil'], .is-still .pile [data-p='dots'] { opacity: 0; }
+
+// Only the active pile has blue sides; the first one starts the story.
+.pile [data-p='edge'] { opacity: 0; }
+.pile--broad [data-p='edge'] { opacity: 1; }
 
 // A flat element laid on the pile: x runs along the back-left edge, y towards the viewer.
 @mixin on-pile { transform-origin: 0 0; transform: matrix(0.866025, -0.5, 0.866025, 0.5, 0, 0); }
@@ -179,11 +190,11 @@
   h3 { font-size: text(24, 17px); line-height: 1.1; }
   p { margin-top: text(18, 11px); font-size: text(16, 14px); line-height: 1.32; color: rgb(27 27 27 / 0.8); }
 }
-.process__scene .note { position: absolute; top: calc((36 + var(--at)) * var(--u)); &--right { left: u(1284); width: u(488); } &--left { left: u(112); width: u(438); text-align: right; } }
+.process__scene .note { position: absolute; top: calc((36 + var(--at)) * var(--u)); text-wrap: wrap; &--right { left: u(1360); width: u(320); } &--left { left: u(240); width: u(320); text-align: right; } }
 .process > .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px 40px; width: min(100% - 40px, 720px); margin: 0 auto; padding: 24px 0 88px; }
 
 @media (max-width: 999px) {
-  .process__scene { --u: min(0.95px, calc((100vw - 20px) / 600)); left: 50%; margin-left: u(-948); }
+  .process__scene { --u: min(0.95px, calc((100vw - 20px) / 600)); left: 50%; margin-left: u(-968); }
   .trust {
     --u: 0.9px;
     &__inner { flex-direction: column; align-items: center; gap: 56px; padding: 40px 0 90px; }

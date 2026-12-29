@@ -30,7 +30,7 @@ function Scanner() {
   );
 }
 
-/** One pile, drawn from its Figma artwork. Never moves and never changes colour. */
+/** One pile, drawn from its Figma artwork. Never moves; only its sides turn blue while it is the active one. */
 export const Pile = memo(function Pile({ id, art, label }: { id: StageId; art: string; label: string }) {
   return (
     <div className={`pile pile--${id}`} role="img" aria-label={label}>
